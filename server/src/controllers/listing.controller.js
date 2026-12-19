@@ -7,6 +7,11 @@ async function create(req, res) {
   res.status(201).json({ success: true, data: { listing } });
 }
 
+async function browse(req, res) {
+  const data = await listingService.browseListings(req.validated.query);
+  res.status(200).json({ success: true, data });
+}
+
 async function mine(req, res) {
   const data = await listingService.listMine(req.user, req.validated.query);
   res.status(200).json({ success: true, data });
@@ -27,4 +32,4 @@ async function cancel(req, res) {
   res.status(200).json({ success: true, data: { listing } });
 }
 
-module.exports = { create, mine, getOne, update, cancel };
+module.exports = { create, browse, mine, getOne, update, cancel };

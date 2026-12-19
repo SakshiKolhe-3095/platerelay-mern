@@ -313,4 +313,15 @@ describe('POST /api/listings/:id/cancel', () => {
     await Listing.updateOne({ _id: id }, { status: 'claimed', claimedBy: claimant.id, claimedAt: new Date() });
     expect((await cancel(donor, id)).status).toBe(409);
   });
+
+    test('an expired listing cannot be cancelled (409)', async () => {
+    const donor = await makeUser('donor');
+    const { body } = await create(donor);
+    const id = body.data.listing._id;
+    await Listing.updateOne({ _id: id }, { expiresAt: new Date(Date.now() - HOUR) });
+    const res = await cancel(donor, id);
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('LISTING_NOT_EDITABLE');
+  });
+  
 });

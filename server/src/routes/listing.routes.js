@@ -11,12 +11,14 @@ const {
   updateListingSchema,
   idParamSchema,
   mineQuerySchema,
+  browseQuerySchema,
 } = require('../validators/listing.schema');
 
 const router = express.Router();
 
 router.use(authenticate);
 
+router.get('/', validate(browseQuerySchema, 'query'), controller.browse);
 router.post('/', requireRole(ROLES.DONOR), validate(createListingSchema), controller.create);
 
 // Must be registered before '/:id', or 'mine' would be treated as an id.

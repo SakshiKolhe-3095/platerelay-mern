@@ -4,11 +4,13 @@ const Listing = require('../models/Listing');
 const AppError = require('../utils/AppError');
 const { withTransaction } = require('../utils/transaction');
 const { recordEvent } = require('./audit.service');
-const { LISTING_STATUS, ROLES } = require('../utils/constants');
+const { LISTING_STATUS, ROLES, URGENT_THRESHOLD_MS } = require('../utils/constants');
 
 const opts = (session, extra = {}) => ({ ...extra, ...(session ? { session } : {}) });
 
 const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Explains why a conditional update matched nothing.
 async function explainFailure(id, donorId, action) {
@@ -50,7 +52,7 @@ async function updateListing(id, donorId, changes) {
         expiresAt: { $gt: new Date() },
       },
       { $set: changes },
-      opts(session, { new: true, runValidators: true })
+      opts(session, { returnDocument: 'after', runValidators: true })
     );
     if (!listing) throw await explainFailure(id, donorId, 'edited');
 
@@ -72,9 +74,14 @@ async function updateListing(id, donorId, changes) {
 async function cancelListing(id, donorId) {
   return withTransaction(async (session) => {
     const listing = await Listing.findOneAndUpdate(
-      { _id: id, donor: donorId, status: LISTING_STATUS.AVAILABLE },
+      {
+        _id: id,
+        donor: donorId,
+        status: LISTING_STATUS.AVAILABLE,
+        expiresAt: { $gt: new Date() },
+      },
       { $set: { status: LISTING_STATUS.CANCELLED, cancelledAt: new Date() } },
-      opts(session, { new: true })
+      opts(session, { returnDocument: 'after' })
     );
     if (!listing) throw await explainFailure(id, donorId, 'cancelled');
 
@@ -135,4 +142,40 @@ async function listMine(user, { status, page, limit }) {
   return { items: docs.map((d) => d.toJSON()), page, limit, total };
 }
 
-module.exports = { createListing, updateListing, cancelListing, getListing, listMine };
+// Browse: only available, unexpired listings. Expiry is enforced in the query itself
+// (Listing.activeFilter), so no background job is needed for correctness.
+async function browseListings({ q, category, dietary, urgent, sort, page, limit }) {
+  const now = new Date();
+  const filter = Listing.activeFilter(now);
+  if (category) filter.category = category;
+  if (dietary) filter.dietary = dietary;
+  // User input is escaped, so characters like .* are treated literally.
+  if (q) filter.title = { $regex: escapeRegex(q), $options: 'i' };
+  if (urgent) {
+    filter.expiresAt = { $gt: now, $lte: new Date(now.getTime() + URGENT_THRESHOLD_MS) };
+  }
+
+  // _id is a tiebreaker so pagination is stable.
+  const sortSpec = sort === 'newest' ? { createdAt: -1, _id: 1 } : { expiresAt: 1, _id: 1 };
+
+  const [docs, total] = await Promise.all([
+    Listing.find(filter)
+      .sort(sortSpec)
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate('donor', 'name orgName'),
+    Listing.countDocuments(filter),
+  ]);
+
+  const items = docs.map((d) => {
+    const json = d.toJSON();
+    // Available listings have no claim data; never expose internals in the public list.
+    delete json.claimedBy;
+    delete json.claimedAt;
+    delete json.verificationAttempts;
+    return json;
+  });
+  return { items, page, limit, total };
+}
+
+module.exports = { createListing, updateListing, cancelListing, getListing, listMine, browseListings };
