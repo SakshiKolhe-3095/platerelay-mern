@@ -2,7 +2,7 @@
 const { z } = require('zod');
 const dotenv = require('dotenv');
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const schema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
