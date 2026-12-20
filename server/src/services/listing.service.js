@@ -125,38 +125,79 @@ async function getListing(id, user) {
   return json;
 }
 
+
 // Donors see their own listings (with claimant details); receivers see listings they hold.
 async function listMine(user, { status, page, limit }) {
   const isDonor = user.role === ROLES.DONOR;
-  const filter = isDonor ? { donor: user._id } : { claimedBy: user._id };
-  if (status) filter.status = status;
+  const filter = isDonor
+    ? { donor: user._id }
+    : { claimedBy: user._id };
+
+  const now = new Date();
+
+  // Treat available listings past their expiry time as expired.
+  if (status === 'expired') {
+    filter.$or = [
+      { status: 'expired' },
+      { status: 'available', expiresAt: { $lte: now } },
+    ];
+  } else if (status === 'available') {
+    filter.status = 'available';
+    filter.expiresAt = { $gt: now };
+  } else if (status) {
+    filter.status = status;
+  }
 
   const query = Listing.find(filter)
     .sort({ createdAt: -1 })
     .skip((page - 1) * limit)
     .limit(limit);
+
   if (isDonor) query.populate('claimedBy', 'name orgName phone');
   else query.populate('donor', 'name orgName phone address');
 
-  const [docs, total] = await Promise.all([query.exec(), Listing.countDocuments(filter)]);
-  return { items: docs.map((d) => d.toJSON()), page, limit, total };
+  const [docs, total] = await Promise.all([
+    query.exec(),
+    Listing.countDocuments(filter),
+  ]);
+
+  const items = docs.map((d) => {
+    const item = d.toJSON();
+
+    if (item.status === 'available' && new Date(item.expiresAt) <= now) {
+      item.status = 'expired';
+    }
+
+    return item;
+  });
+
+  return { items, page, limit, total };
 }
 
-// Browse: only available, unexpired listings. Expiry is enforced in the query itself
+
+ // Browse: only available, unexpired listings. Expiry is enforced in the query itself
 // (Listing.activeFilter), so no background job is needed for correctness.
 async function browseListings({ q, category, dietary, urgent, sort, page, limit }) {
   const now = new Date();
   const filter = Listing.activeFilter(now);
+
   if (category) filter.category = category;
   if (dietary) filter.dietary = dietary;
+
   // User input is escaped, so characters like .* are treated literally.
   if (q) filter.title = { $regex: escapeRegex(q), $options: 'i' };
+
   if (urgent) {
-    filter.expiresAt = { $gt: now, $lte: new Date(now.getTime() + URGENT_THRESHOLD_MS) };
+    filter.expiresAt = {
+      $gt: now,
+      $lte: new Date(now.getTime() + URGENT_THRESHOLD_MS),
+    };
   }
 
   // _id is a tiebreaker so pagination is stable.
-  const sortSpec = sort === 'newest' ? { createdAt: -1, _id: 1 } : { expiresAt: 1, _id: 1 };
+  const sortSpec = sort === 'newest'
+    ? { createdAt: -1, _id: 1 }
+    : { expiresAt: 1, _id: 1 };
 
   const [docs, total] = await Promise.all([
     Listing.find(filter)
@@ -168,14 +209,19 @@ async function browseListings({ q, category, dietary, urgent, sort, page, limit 
   ]);
 
   const items = docs.map((d) => {
-    const json = d.toJSON();
-    // Available listings have no claim data; never expose internals in the public list.
-    delete json.claimedBy;
-    delete json.claimedAt;
-    delete json.verificationAttempts;
-    return json;
+    const item = d.toJSON();
+
+    // Never expose private claim or verification fields in browse results.
+    delete item.claimedBy;
+    delete item.claimedAt;
+    delete item.verificationAttempts;
+
+    return item;
   });
+
   return { items, page, limit, total };
+
 }
+
 
 module.exports = { createListing, updateListing, cancelListing, getListing, listMine, browseListings };
