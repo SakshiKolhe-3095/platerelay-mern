@@ -15,6 +15,7 @@ const {
   browseQuerySchema,
   verifyPickupSchema,
 } = require('../validators/listing.schema');
+const timelineController = require('../controllers/timeline.controller');
 
 const router = express.Router();
 
@@ -47,5 +48,7 @@ router.post(
   validate(verifyPickupSchema),
   claimController.verify
 );
+
+router.get('/:id/events', validate(idParamSchema, 'params'), timelineController.events);
 
 module.exports = router;
