@@ -51,15 +51,15 @@ async function main() {
   const pt = (lng, lat) => ({ type: 'Point', coordinates: [lng, lat] });
 
   const specs = [
-    // Available now (urgent first)
+    // Available now. First one is the Urgent demo (expires 1.5h after seeding).
     base(donor1, { title: 'Veg biryani, wedding leftovers', category: 'prepared_meal', dietary: 'vegetarian', quantity: qty(60, 'servings'), expiresAt: h(1.5), location: pt(73.7716, 18.6486) }),
-    base(donor2, { title: 'Fresh bread loaves', category: 'bakery', dietary: 'vegan', quantity: qty(25, 'items'), expiresAt: h(3), location: pt(73.8007, 18.6279) }),
-    base(donor1, { title: 'Paneer curry and rotis', category: 'prepared_meal', dietary: 'vegetarian', quantity: qty(40, 'servings'), expiresAt: h(4) }),
-    base(donor2, { title: 'Assorted pastries', category: 'bakery', dietary: 'vegetarian', quantity: qty(30, 'items'), expiresAt: h(5) }),
-    base(donor1, { title: 'Seasonal vegetables crate', category: 'produce', dietary: 'vegan', quantity: qty(18, 'kg'), expiresAt: h(9) }),
-    base(donor2, { title: 'Packaged biscuits', category: 'packaged', dietary: 'vegetarian', quantity: qty(50, 'items'), expiresAt: h(20) }),
-    base(donor1, { title: 'Milk packets', category: 'dairy', dietary: 'vegetarian', quantity: qty(40, 'items'), expiresAt: h(12) }),
-    base(donor2, { title: 'Chicken fried rice', category: 'prepared_meal', dietary: 'non_vegetarian', quantity: qty(25, 'servings'), expiresAt: h(2.5) }),
+    base(donor2, { title: 'Fresh bread loaves', category: 'bakery', dietary: 'vegan', quantity: qty(25, 'items'), expiresAt: h(72), location: pt(73.8007, 18.6279) }),
+    base(donor1, { title: 'Paneer curry and rotis', category: 'prepared_meal', dietary: 'vegetarian', quantity: qty(40, 'servings'), expiresAt: h(96) }),
+    base(donor2, { title: 'Assorted pastries', category: 'bakery', dietary: 'vegetarian', quantity: qty(30, 'items'), expiresAt: h(120) }),
+    base(donor1, { title: 'Seasonal vegetables crate', category: 'produce', dietary: 'vegan', quantity: qty(18, 'kg'), expiresAt: h(100) }),
+    base(donor2, { title: 'Packaged biscuits', category: 'packaged', dietary: 'vegetarian', quantity: qty(50, 'items'), expiresAt: h(140) }),
+    base(donor1, { title: 'Milk packets', category: 'dairy', dietary: 'vegetarian', quantity: qty(40, 'items'), expiresAt: h(80) }),
+    base(donor2, { title: 'Chicken fried rice', category: 'prepared_meal', dietary: 'non_vegetarian', quantity: qty(25, 'servings'), expiresAt: h(110) }),
   ];
   const available = await Listing.insertMany(specs);
 
