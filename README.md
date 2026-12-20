@@ -345,6 +345,7 @@ Use these to explore the live app without registering.
 The login page also has one-click **Demo donor** and **Demo receiver** buttons.
 
 > **First load can take about a minute.** The backend runs on a free hosting tier that sleeps when idle. If the first request is slow or fails, wait a moment and retry.
+> If the demo listings have expired, publish a new one as the demo donor.
 
 ## 🧠 Design Decisions
 
