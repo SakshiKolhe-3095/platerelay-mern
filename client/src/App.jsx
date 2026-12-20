@@ -8,7 +8,12 @@ import Register from './pages/Register';
 import DashboardRedirect from './pages/DashboardRedirect';
 import DonorDashboard from './pages/DonorDashboard';
 import ReceiverDashboard from './pages/ReceiverDashboard';
+import CreateListing from './pages/CreateListing';
+import EditListing from './pages/EditListing';
+import ListingDetail from './pages/ListingDetail';
 import NotFound from './pages/NotFound';
+
+const donorOnly = (el) => <ProtectedRoute roles={['donor']}>{el}</ProtectedRoute>;
 
 export default function App() {
   return (
@@ -19,30 +24,12 @@ export default function App() {
           <Route index element={<Landing />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
-          <Route
-            path="dashboard"
-            element={
-              <ProtectedRoute>
-                <DashboardRedirect />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="donor"
-            element={
-              <ProtectedRoute roles={['donor']}>
-                <DonorDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="receiver"
-            element={
-              <ProtectedRoute roles={['receiver']}>
-                <ReceiverDashboard />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
+          <Route path="donor" element={donorOnly(<DonorDashboard />)} />
+          <Route path="donor/new" element={donorOnly(<CreateListing />)} />
+          <Route path="receiver" element={<ProtectedRoute roles={['receiver']}><ReceiverDashboard /></ProtectedRoute>} />
+          <Route path="listings/:id" element={<ProtectedRoute><ListingDetail /></ProtectedRoute>} />
+          <Route path="listings/:id/edit" element={donorOnly(<EditListing />)} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -145,27 +145,34 @@ export default function Landing() {
         </h2>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {STEPS.map(({ icon: Icon,title, text }, i) => (
-            <Card key={title} className="p-6">
-              <div className="mb-4 flex items-center gap-3">
-                <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
+          {STEPS.map((step, i) => {
+            const StepIcon = step.icon;
 
-                <span className="text-sm font-semibold text-slate-400">
-                  Step {i + 1}
-                </span>
-              </div>
+            return (
+              <Card key={step.title} className="p-6">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+                    <StepIcon
+                      className="h-5 w-5"
+                      aria-hidden="true"
+                    />
+                  </span>
 
-              <h3 className="font-semibold text-slate-900">
-                {title}
-              </h3>
+                  <span className="text-sm font-semibold text-slate-400">
+                    Step {i + 1}
+                  </span>
+                </div>
 
-              <p className="mt-2 text-sm text-slate-600">
-                {text}
-              </p>
-            </Card>
-          ))}
+                <h3 className="font-semibold text-slate-900">
+                  {step.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-slate-600">
+                  {step.text}
+                </p>
+              </Card>
+            );
+          })}
         </div>
       </section>
     </div>
