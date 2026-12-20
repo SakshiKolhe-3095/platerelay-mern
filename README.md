@@ -333,6 +333,39 @@ MongoDB Atlas stores user accounts, food listings, and audit events.
 - Public browsing responses exclude private claimant and verification fields.
 - Audit history does not expose pickup codes.
 
+## 🔑 Demo Accounts
+
+Use these to explore the live app without registering.
+
+| Role | Email | Password |
+|---|---|---|
+| Donor | `donor1@demo.platerelay.test` | `Demo@12345` |
+| Receiver | `receiver1@demo.platerelay.test` | `Demo@12345` |
+
+The login page also has one-click **Demo donor** and **Demo receiver** buttons.
+
+> **First load can take about a minute.** The backend runs on a free hosting tier that sleeps when idle. If the first request is slow or fails, wait a moment and retry.
+
+## 🧠 Design Decisions
+
+| Problem | Decision | Why |
+|---|---|---|
+| Two receivers claim the same listing | One conditional `findOneAndUpdate` (status `available` and `expiresAt` in the future) | The check and the write are one atomic database operation, so only one request can match. Covered by a concurrent-claim test. |
+| Pickup code storage | The 6-digit code is derived with HMAC from a server secret, the listing id and the claim time. It is never stored. | The receiver can view it again, and releasing then re-claiming changes the claim time, so the old code stops working. |
+| Guessing the pickup code | Wrong attempts are counted with a guarded atomic `$inc`. After 5, verification is locked for that claim. | Concurrent wrong attempts cannot exceed the limit. The service returns first and throws after the transaction commits, so a failed attempt is still recorded. |
+| Expiry on a sleeping host | Expiry is part of every query and of the claim filter. No background job is required for correctness. | A free host may be asleep, so timers cannot be trusted. |
+| Audit trail | Events are written in the same transaction as the state change when the database supports transactions, with a fallback to a sequential write. The model blocks updates and deletes. | Keeps history consistent with the listing state. |
+| Who can see what | Donor and receiver contact details are shown only to the two parties after a claim. Public browse responses omit claim and verification fields. | Privacy by default. |
+| Input safety | Zod strict schemas on every route reject unknown fields. Roles are limited to donor and receiver at registration. | Prevents mass assignment and injection of operators. |
+
+## ⚠️ Known Limitations
+
+- **Cold starts:** the free backend sleeps when idle, so the first request can take about a minute.
+- **Database access:** MongoDB Atlas allows all IP addresses because the free host has no fixed outbound IP. Credentials still protect the database.
+- **Sessions:** the login token is stored in `localStorage` and expires after 2 hours. There are no refresh tokens.
+- **Audit log:** events are append-only at the application level, not enforced by the database.
+- **Not built:** nearby search and maps, email notifications, image uploads, an admin console, receiver verification and CO₂ estimates.
+
 ## 📌 Future Improvements
 
 - Automated notifications for new listings and approaching expiry.
