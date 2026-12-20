@@ -60,7 +60,7 @@ const mineQuerySchema = z
   })
   .strict();
 
-  const browseQuerySchema = z
+const browseQuerySchema = z
   .object({
     q: z.string().trim().max(80).optional(),
     category: z.enum([...FOOD_CATEGORIES]).optional(),
@@ -73,10 +73,16 @@ const mineQuerySchema = z
   .strict()
   .transform((o) => ({ ...o, urgent: o.urgent === 'true' }));
 
+// The code is a string so leading zeros survive.
+const verifyPickupSchema = z
+  .object({ code: z.string().regex(/^[0-9]{6}$/, 'Code must be exactly 6 digits') })
+  .strict();
+
 module.exports = {
   createListingSchema,
   updateListingSchema,
   idParamSchema,
   mineQuerySchema,
   browseQuerySchema,
+  verifyPickupSchema,
 };

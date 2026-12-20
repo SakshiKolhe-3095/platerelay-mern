@@ -2,6 +2,7 @@
 
 const express = require('express');
 const controller = require('../controllers/listing.controller');
+const claimController = require('../controllers/claim.controller');
 const authenticate = require('../middleware/auth');
 const requireRole = require('../middleware/requireRole');
 const validate = require('../middleware/validate');
@@ -12,6 +13,7 @@ const {
   idParamSchema,
   mineQuerySchema,
   browseQuerySchema,
+  verifyPickupSchema,
 } = require('../validators/listing.schema');
 
 const router = express.Router();
@@ -33,5 +35,17 @@ router.patch(
   controller.update
 );
 router.post('/:id/cancel', requireRole(ROLES.DONOR), validate(idParamSchema, 'params'), controller.cancel);
+
+// Claim flow
+router.post('/:id/claim', requireRole(ROLES.RECEIVER), validate(idParamSchema, 'params'), claimController.claim);
+router.post('/:id/release', requireRole(ROLES.RECEIVER), validate(idParamSchema, 'params'), claimController.release);
+router.get('/:id/pickup-code', requireRole(ROLES.RECEIVER), validate(idParamSchema, 'params'), claimController.pickupCode);
+router.post(
+  '/:id/verify',
+  requireRole(ROLES.DONOR),
+  validate(idParamSchema, 'params'),
+  validate(verifyPickupSchema),
+  claimController.verify
+);
 
 module.exports = router;
