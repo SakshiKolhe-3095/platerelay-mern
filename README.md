@@ -8,7 +8,7 @@ PlateRelay is a full-stack MERN platform for food redistribution. Donors publish
 
 - **Frontend:** https://platerelay-seven.vercel.app
 - **Backend API:** https://platerelay-api-3cm3.onrender.com
-- **Health check:** https://platerelay-api-3cm3.onrender.com/api/health
+- **Health check:** https://platerelay-api-3cm3.onrender.com/api/health?
 - **Repository:** https://github.com/SakshiKolhe-3095/platerelay-mern
 
 > **First load can take about a minute.** The backend runs on a free hosting tier that sleeps when idle. If the first request is slow, wait and retry.
