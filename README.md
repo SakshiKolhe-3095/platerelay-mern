@@ -2,362 +2,260 @@
 
 ### Connecting surplus food with people who need it.
 
-PlateRelay is a full-stack food redistribution platform built using the MERN stack. It enables food donors to publish surplus food listings and allows receivers to discover, claim, and collect available food through a secure pickup verification workflow.
-
-The platform aims to reduce food waste, encourage responsible food sharing, and make food redistribution more transparent and accountable.
+PlateRelay is a full-stack MERN platform for food redistribution. Donors publish surplus food with an expiry time, receivers claim it exclusively, and the donor confirms the handover with a six-digit pickup code. The platform reduces food waste, and every step is recorded in an audit trail.
 
 ## 🌐 Live Application
 
 - **Frontend:** https://platerelay-seven.vercel.app
 - **Backend API:** https://platerelay-api-3cm3.onrender.com
-- **Health Check:** https://platerelay-api-3cm3.onrender.com/api/health
-- **GitHub Repository:** https://github.com/SakshiKolhe-3095/platerelay-mern
+- **Health check:** https://platerelay-api-3cm3.onrender.com/api/health
+- **Repository:** https://github.com/SakshiKolhe-3095/platerelay-mern
 
-## ✨ Key Features
-
-### 1. Role-Based Authentication
-- Separate donor and receiver accounts.
-- Secure password hashing.
-- JWT-based authentication.
-- Protected routes and role-based authorization.
-
-### 2. Food Listing Management
-- Donors can create, edit, and cancel their own food listings.
-- Listings include food title, description, category, dietary information, quantity, pickup address, and expiry time.
-- Expired listings are excluded from active browsing and claiming.
-
-### 3. Food Discovery
-- Receivers can browse available food listings.
-- Search listings by title.
-- Filter by category and dietary preference.
-- Discover urgent listings approaching expiry.
-- Paginated listing results.
-
-### 4. Claim and Pickup Workflow
-- Receivers can claim available listings.
-- A receiver can release an active claim.
-- Pickup codes are generated securely and are not stored in the database.
-- Donors verify pickup codes to confirm successful handovers.
-- Verification is limited to five incorrect attempts per claim.
-- Releasing and claiming again resets the verification attempt limit and generates a new pickup code.
-
-### 5. Audit Trail
-- Important listing and claim activities are recorded.
-- Donors and receivers can view relevant activity history.
-- Audit events preserve a record of listing creation, updates, claims, releases, verification failures, cancellations, and completed donations.
-- Pickup codes are not included in audit history.
-
-### 6. Dashboards and Impact Statistics
-- Separate dashboards for donors and receivers.
-- Listing and claim status summaries.
-- Completed donation statistics.
-- Public impact statistics without exposing personal user information.
-
-## 📸 Application Screenshots
-
-### Landing Page
-![PlateRelay Landing Page](screenshots/landing-page.png)
-
-### Authentication
-![PlateRelay Authentication](screenshots/authentication.png)
-
-### Donor Dashboard
-![PlateRelay Donor Dashboard](screenshots/donor-dashboard.png)
-
-### Receiver Dashboard
-![PlateRelay Receiver Dashboard](screenshots/receiver-dashboard.png)
-
-### Listing Details
-![PlateRelay Listing Details](screenshots/listing-details.png)
-
-### Secure Pickup Verification
-![PlateRelay Pickup Verification](screenshots/pickup-verification.png)
-
-### Completed Donation
-![PlateRelay Completed Donation](screenshots/completed-donation.png)
-
-### Audit Timeline
-![PlateRelay Audit Timeline](screenshots/audit-timeline.png)
-
-## 🛠️ Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | React 19, Vite |
-| Styling | Tailwind CSS 4 |
-| Routing | React Router |
-| API Communication | Axios |
-| Backend | Node.js, Express 5 |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT, bcryptjs |
-| Validation | Zod |
-| Security | Helmet, CORS, express-rate-limit |
-| Testing | Jest, Supertest |
-| Deployment | Vercel, Render |
-| Database Hosting | MongoDB Atlas |
-
-## 🏗️ Project Structure
-
-```text
-PlateRelay/
-│
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── routes/
-│   │   └── utils/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/
-│   ├── scripts/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── validators/
-│   │   ├── utils/
-│   │   └── __tests__/
-│   └── package.json
-│
-├── screenshots/
-│   ├── landing-page.png
-│   ├── authentication.png
-│   ├── donor-dashboard.png
-│   ├── receiver-dashboard.png
-│   ├── listing-details.png
-│   ├── pickup-verification.png
-│   ├── completed-donation.png
-│   └── audit-timeline.png
-│
-└── README.md
-```
-
-## ⚙️ Local Installation and Setup
-
-### Prerequisites
-
-- Node.js 20 or later
-- npm
-- MongoDB database
-- Git
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/SakshiKolhe-3095/platerelay-mern.git
-cd platerelay-mern
-```
-
-### 2. Configure the backend
-
-```bash
-cd server
-npm install
-```
-
-Create a `.env` file inside the `server` directory:
-
-```env
-PORT=5000
-NODE_ENV=development
-
-MONGODB_URI=your_mongodb_connection_string
-MONGODB_TEST_URI=your_separate_test_database_connection_string
-
-JWT_SECRET=your_32_character_or_longer_jwt_secret
-JWT_EXPIRES_IN=2h
-
-PICKUP_CODE_SECRET=your_different_32_character_or_longer_secret
-
-CLIENT_ORIGIN=http://localhost:5173
-```
-
-Use separate secrets for JWT authentication and pickup-code generation. Keep `.env` out of version control.
-
-### 3. Start the backend
-
-From the `server` directory:
-
-```bash
-npm run dev
-```
-
-The backend runs at:
-
-```text
-http://localhost:5000
-```
-
-Health check:
-
-```text
-http://localhost:5000/api/health
-```
-
-### 4. Configure the frontend
-
-Open a second terminal:
-
-```bash
-cd client
-npm install
-```
-
-Create a `.env` file inside the `client` directory:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-### 5. Start the frontend
-
-From the `client` directory:
-
-```bash
-npm run dev
-```
-
-Open the local URL displayed by Vite, normally:
-
-```text
-http://localhost:5173
-```
-
-## 🔐 Environment Variables
-
-### Backend
-
-| Variable | Purpose |
-|---|---|
-| `PORT` | Backend server port |
-| `NODE_ENV` | Application environment |
-| `MONGODB_URI` | Main MongoDB connection |
-| `MONGODB_TEST_URI` | Separate test database connection |
-| `JWT_SECRET` | JWT signing secret |
-| `JWT_EXPIRES_IN` | JWT expiration duration |
-| `PICKUP_CODE_SECRET` | Pickup-code generation secret |
-| `CLIENT_ORIGIN` | Allowed frontend origin |
-
-### Frontend
-
-| Variable | Purpose |
-|---|---|
-| `VITE_API_URL` | Backend API base URL |
-
-Never commit real credentials, database connection strings, tokens, or secrets.
-
-## 🔌 API Overview
-
-All application endpoints use the `/api` prefix.
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register an account |
-| POST | `/api/auth/login` | Authenticate a user |
-| GET | `/api/auth/me` | Get authenticated user |
-| GET | `/api/listings` | Browse available listings |
-| POST | `/api/listings` | Create a food listing |
-| GET | `/api/listings/mine` | Get user's listings or claims |
-| GET | `/api/listings/:id` | Get listing details |
-| PATCH | `/api/listings/:id` | Update a listing |
-| POST | `/api/listings/:id/cancel` | Cancel a listing |
-| POST | `/api/listings/:id/claim` | Claim a listing |
-| POST | `/api/listings/:id/release` | Release a claim |
-| GET | `/api/listings/:id/pickup-code` | Retrieve claimant's pickup code |
-| POST | `/api/listings/:id/verify` | Verify a pickup code |
-| GET | `/api/listings/:id/events` | Get listing activity history |
-| GET | `/api/stats/public` | Get public impact statistics |
-| GET | `/api/stats/me` | Get personal dashboard statistics |
-
-Protected endpoints require a valid JWT bearer token. Donor and receiver permissions are enforced by the backend.
-
-## 🧪 Testing
-
-The backend uses Jest and Supertest for API and integration testing.
-
-Run the complete backend test suite from the project root:
-
-```bash
-npm --prefix server test -- --runInBand
-```
-
-Make sure the backend `.env` contains a separate `MONGODB_TEST_URI`. The test setup should use a separate test database rather than the main application database.
-
-### Current Test Results
-
-- **Test suites:** 8 passed
-- **Tests:** 126 passed
-- **Failed tests:** 0
-
-The test coverage includes authentication, listing management, browsing, role-based authorization, claims, pickup verification, statistics, audit history, and model behaviour.
-
-## 🚀 Deployment
-
-### Frontend — Vercel
-
-- Project: `platerelay`
-- Root directory: `client`
-- Production branch: `dev`
-- Environment variable: `VITE_API_URL`
-
-### Backend — Render
-
-- Service: PlateRelay API
-- Production environment: `NODE_ENV=production`
-- Database: MongoDB Atlas
-- Configure the backend environment variables in the Render dashboard.
-- Set `CLIENT_ORIGIN` to the deployed frontend origin.
-
-### Database — MongoDB Atlas
-
-MongoDB Atlas stores user accounts, food listings, and audit events.
-
-## 🔒 Security Considerations
-
-- Passwords are hashed before storage.
-- JWT authentication protects private endpoints.
-- Backend middleware enforces donor and receiver permissions.
-- Input validation is performed using Zod.
-- Security headers are configured using Helmet.
-- Authentication endpoints use rate limiting.
-- Pickup verification has a maximum of five incorrect attempts per claim.
-- Public browsing responses exclude private claimant and verification fields.
-- Audit history does not expose pickup codes.
+> **First load can take about a minute.** The backend runs on a free hosting tier that sleeps when idle. If the first request is slow, wait and retry.
 
 ## 🔑 Demo Accounts
-
-Use these to explore the live app without registering.
 
 | Role | Email | Password |
 |---|---|---|
 | Donor | `donor1@demo.platerelay.test` | `Demo@12345` |
 | Receiver | `receiver1@demo.platerelay.test` | `Demo@12345` |
 
-The login page also has one-click **Demo donor** and **Demo receiver** buttons.
+Also available: `donor2@…` and `receiver2@…` (same password). The login page has one-click **Demo donor** and **Demo receiver** buttons.
 
-> **First load can take about a minute.** The backend runs on a free hosting tier that sleeps when idle. If the first request is slow or fails, wait a moment and retry.
 > If the demo listings have expired, publish a new one as the demo donor.
+
+**Try this in two browser profiles:** sign in as the receiver, claim a listing and open its pickup code. As the donor, open the same listing and enter the code to complete the donation. Enter a wrong code to see the attempt limit.
+
+## ✨ Features
+
+### Authentication and roles
+- Registration and login for **donors** and **receivers**; roles are limited to these two.
+- JWT authentication (HS256, 2-hour expiry) and bcrypt password hashing.
+- Protected routes on the client and role and ownership checks on the server.
+
+### Donors
+- Publish, edit and cancel food listings (title, description, category, dietary type, quantity and unit, pickup address, expiry up to 48 hours ahead, optional location).
+- Dashboard with status tabs, summary cards and pagination.
+- Verify a pickup by entering the receiver's code; see the receiver's contact details after a claim.
+
+### Receivers
+- Browse available food: title search, category and dietary filters, **Urgent only** (under 2 hours to expiry), sort by expiring soonest or newest, pagination.
+- Live countdown on every card and an **Urgent** badge.
+- Claim, release, and view the pickup code; **My claims** with status tabs and personal impact statistics.
+
+### Claim and pickup workflow
+- A claim is exclusive: two receivers can never hold the same listing.
+- The six-digit pickup code is derived from a server secret and is never stored.
+- Only the donor can verify; five wrong attempts lock the claim.
+- Releasing and re-claiming resets the counter and invalidates the old code.
+
+### Audit trail and impact
+- Every important action is recorded: created, edited, claimed, released, wrong verification (attempt number only), completed, cancelled.
+- Donors see the full history; receivers see only events they took part in.
+- Public impact statistics (completed donations, servings redistributed, listings available) and personal dashboards.
 
 ## 🧠 Design Decisions
 
 | Problem | Decision | Why |
 |---|---|---|
-| Two receivers claim the same listing | One conditional `findOneAndUpdate` (status `available` and `expiresAt` in the future) | The check and the write are one atomic database operation, so only one request can match. Covered by a concurrent-claim test. |
-| Pickup code storage | The 6-digit code is derived with HMAC from a server secret, the listing id and the claim time. It is never stored. | The receiver can view it again, and releasing then re-claiming changes the claim time, so the old code stops working. |
-| Guessing the pickup code | Wrong attempts are counted with a guarded atomic `$inc`. After 5, verification is locked for that claim. | Concurrent wrong attempts cannot exceed the limit. The service returns first and throws after the transaction commits, so a failed attempt is still recorded. |
-| Expiry on a sleeping host | Expiry is part of every query and of the claim filter. No background job is required for correctness. | A free host may be asleep, so timers cannot be trusted. |
-| Audit trail | Events are written in the same transaction as the state change when the database supports transactions, with a fallback to a sequential write. The model blocks updates and deletes. | Keeps history consistent with the listing state. |
-| Who can see what | Donor and receiver contact details are shown only to the two parties after a claim. Public browse responses omit claim and verification fields. | Privacy by default. |
-| Input safety | Zod strict schemas on every route reject unknown fields. Roles are limited to donor and receiver at registration. | Prevents mass assignment and injection of operators. |
+| Two receivers claim the same listing | One conditional `findOneAndUpdate` (status `available` and `expiresAt` in the future) | The check and the write are one atomic database operation, so only one request can match. Covered by a six-way concurrent-claim test. |
+| Pickup code storage | The code is derived with HMAC from a server secret, the listing id and the claim time. It is never stored. | The receiver can view it again; a new claim changes the claim time, so the old code stops working. |
+| Guessing the pickup code | Wrong attempts are counted with a guarded atomic `$inc`; after 5, verification is locked for that claim. Comparison is constant-time. | Concurrent wrong attempts cannot exceed the limit. The service returns first and throws after the transaction commits, so a failed attempt is still recorded. |
+| Expiry on a sleeping host | Expiry is part of every query and of the claim filter. No background job is needed for correctness. | A free host may be asleep, so timers cannot be trusted. |
+| Audit consistency | Events are written in the same transaction as the state change when supported, with a sequential fallback. The model blocks updates and deletes. | History stays consistent with listing state. |
+| Privacy | Contact details are shown only to the donor and the claimant. Public browse responses omit claim and verification fields. | Privacy by default. |
+| Input safety | Strict Zod schemas on every route reject unknown fields; the client cannot set `status`, `donor` or `claimedBy`. Search input is regex-escaped. | Prevents mass assignment and operator injection. |
+
+### Listing states
+
+```mermaid
+stateDiagram-v2
+  [*] --> available: donor creates
+  available --> claimed: receiver claims
+  claimed --> available: receiver releases
+  claimed --> completed: donor verifies code
+  available --> cancelled: donor cancels
+  available --> expired: expiry passes
+  claimed --> expired: expiry passes
+```
+
+## 🏗️ Architecture
+
+```text
+React (Vite) → Axios → Express route → middleware → controller → service → Mongoose model → MongoDB Atlas
+```
+
+**Backend layers:** routes map URLs; middleware handles authentication, role checks, validation, rate limiting and errors; controllers handle HTTP only; **services hold all business rules and database logic**; models define schemas and indexes. `app.js` builds the Express app and `server.js` starts it, so Supertest can test the app without opening a port.
+
+**Frontend:** pages for each screen, reusable components, an auth context, a shared Axios client that attaches the token and signs the user out on an invalid session, and hooks for data loading, debouncing and live countdowns.
+
+### Data model
+
+| Collection | Purpose | Indexes |
+|---|---|---|
+| `users` | Donor and receiver accounts | unique `email` |
+| `listings` | Food listings, claim state, verification attempts | `{status, expiresAt}`, `{donor, createdAt}`, `{claimedBy, status}`, optional `2dsphere` on `location` |
+| `auditevents` | Append-only activity history | `{listing, createdAt}` |
+
+## 🛠️ Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router, Axios, Lucide, react-hot-toast |
+| Backend | Node.js, Express 5, Mongoose, Zod |
+| Auth and security | JWT, bcryptjs, Helmet, CORS, express-rate-limit |
+| Database | MongoDB Atlas |
+| Testing | Jest, Supertest |
+| Deployment | Vercel (client), Render (API), Atlas |
+
+## 📁 Project Structure
+
+```text
+PlateRelay/
+├── client/
+│   └── src/ api, components, context, hooks, pages, routes, utils
+├── server/
+│   ├── scripts/ seed.js
+│   └── src/ config, controllers, middleware, models, routes,
+│            services, validators, utils, testUtils, __tests__
+├── docs/
+│   ├── CODE0_USAGE_LOG.md
+│   └── code0/            Code0 screenshots and plan output
+├── screenshots/
+└── README.md
+```
+
+## ⚙️ Local Setup
+
+**Prerequisites:** Node.js 20+, npm, a MongoDB Atlas (or local) database, Git.
+
+```bash
+git clone https://github.com/SakshiKolhe-3095/platerelay-mern.git
+cd platerelay-mern
+```
+
+**Backend**
+```bash
+cd server
+npm install
+```
+Create `server/.env`:
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string_with_a_database_name
+MONGODB_TEST_URI=your_separate_test_database_connection_string
+JWT_SECRET=a_random_secret_of_at_least_32_characters
+JWT_EXPIRES_IN=2h
+PICKUP_CODE_SECRET=a_different_random_secret_of_at_least_32_characters
+CLIENT_ORIGIN=http://localhost:5173
+```
+```bash
+npm run dev
+```
+API: `http://localhost:5000`, health check at `/api/health`.
+
+**Frontend** (second terminal)
+```bash
+cd client
+npm install
+```
+Create `client/.env`:
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+```bash
+npm run dev
+```
+App: `http://localhost:5173`.
+
+**Demo data (optional)**
+```bash
+npm --prefix server run seed
+```
+Writes to the database named in `MONGODB_URI`. It replaces only the demo users (`@demo.platerelay.test`) and their listings, and refuses to run with `NODE_ENV=production`.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `PORT`, `NODE_ENV` | server | Port and environment |
+| `MONGODB_URI` | server | Main database |
+| `MONGODB_TEST_URI` | server | Separate test database (its name must contain `test`) |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | server | Token signing and lifetime |
+| `PICKUP_CODE_SECRET` | server | Pickup code derivation (separate from the JWT secret) |
+| `CLIENT_ORIGIN` | server | Allowed frontend origin (CORS) |
+| `VITE_API_URL` | client | Backend API base URL |
+
+Never commit real credentials. Only `.env.example` files are in the repository.
+
+## 🔌 API Overview
+
+All endpoints use the `/api` prefix. Errors share one format: `{ success: false, error: { code, message, details? } }`.
+
+| Method | Endpoint | Role | Description |
+|---|---|---|---|
+| GET | `/api/health` | public | Liveness check |
+| POST | `/api/auth/register` | public | Register |
+| POST | `/api/auth/login` | public | Sign in |
+| GET | `/api/auth/me` | any | Current user |
+| GET | `/api/listings` | any | Browse (search, filters, sort, pagination) |
+| POST | `/api/listings` | donor | Create a listing |
+| GET | `/api/listings/mine` | any | Donor's listings, or receiver's claims |
+| GET | `/api/listings/:id` | any | Details (contact data only for involved parties) |
+| PATCH | `/api/listings/:id` | donor (owner) | Edit while available |
+| POST | `/api/listings/:id/cancel` | donor (owner) | Cancel (record is kept) |
+| POST | `/api/listings/:id/claim` | receiver | Claim |
+| POST | `/api/listings/:id/release` | receiver (claimant) | Release a claim |
+| GET | `/api/listings/:id/pickup-code` | receiver (claimant) | View the pickup code |
+| POST | `/api/listings/:id/verify` | donor (owner) | Verify the code and complete |
+| GET | `/api/listings/:id/events` | involved parties | Audit timeline |
+| GET | `/api/stats/public` | public | Impact statistics |
+| GET | `/api/stats/me` | any | Personal statistics |
+
+## 🧪 Testing
+
+The backend has **8 test suites with 126 passing tests** (Jest and Supertest, against a separate test database).
+
+```bash
+npm --prefix server test -- --runInBand
+```
+
+Covered: registration and login, token tampering and expiry, role and ownership checks, listing validation, browse filters and regex-safe search, **six concurrent claims with exactly one winner**, release and re-claim code invalidation, **wrong-code lockout including ten simultaneous attempts**, double-completion, expiry, audit events, statistics and models.
+
+The test setup refuses to run unless the test database name differs from the main database and contains `test`. The frontend has no automated tests yet; it was verified manually in two browser profiles, including the full claim and verify journey on the deployed site.
+
+## 🚀 Deployment
+
+- **Frontend:** Vercel, root directory `client`, `VITE_API_URL` set to the API URL, SPA rewrites in `client/vercel.json`.
+- **Backend:** Render web service, root directory `server`, start command `npm start`, environment variables set in the dashboard.
+- **Database:** MongoDB Atlas, with a separate production database.
+- Both services currently build from the `dev` branch, which is identical to `main`.
+
+## 🔒 Security
+
+- Passwords hashed with bcrypt; JWT verified on every request and the user reloaded from the database, so deactivation takes effect immediately.
+- Role and ownership enforced on the server; the role is never taken from the token or request body.
+- Login returns one generic error for unknown email and wrong password.
+- Strict Zod validation, a 10 KB body limit, Helmet headers, a CORS allowlist, and rate limiting on login and register.
+- Pickup codes are never stored, logged, cached (`Cache-Control: no-store`) or included in audit events.
+- Stack traces are never returned to clients.
+
+## 🤖 AI Development Experience (Code0)
+
+Code0 (CodeZero) was used as a planning and review tool. Its output was treated as input to be checked, not accepted automatically. Other general-purpose AI chat assistants were also used as pair-programming and review aids; I ran and tested the code and can explain every part of it.
+
+### Activity 1: Architecture planning (read-only)
+
+| Field | Details |
+|---|---|
+| Provider / model / agent | OpenRouter, Auto (free), Code-Zero, "asks first" mode |
+| Prompt | Fixed design decisions plus a request for folder structure, schemas, indexes, API, claim flow, tests and risks (`docs/code0/02-architecture-prompt.png`) |
+| AI assistance | Inspected the repository read-only, then proposed the structure, schemas, indexes, REST API, auth flow and claim design. No files were edited. |
+| What I verified | Compared the plan with my design and requirements before writing any backend code |
+| Changes made | Rejected free-form audit `metadata` (it could hold secrets; I used a structured `meta`); rejected an optional TTL index on `expiresAt` (it would delete history); changed `quantity` minimum 1 to any amount above 0 (fractional kg); moved the pickup-code route under `/listings/:id`. Kept the layering, atomic claim filter, expiry-in-query and derived-code ideas. |
+| Outcome | Used as a planning reference. The implementation is covered by 126 tests. |
+| Evidence | `docs/code0/`, `docs/CODE0_USAGE_LOG.md` |
 
 ## ⚠️ Known Limitations
 
@@ -365,25 +263,20 @@ The login page also has one-click **Demo donor** and **Demo receiver** buttons.
 - **Database access:** MongoDB Atlas allows all IP addresses because the free host has no fixed outbound IP. Credentials still protect the database.
 - **Sessions:** the login token is stored in `localStorage` and expires after 2 hours. There are no refresh tokens.
 - **Audit log:** events are append-only at the application level, not enforced by the database.
+- **Tests:** automated tests cover the backend only.
 - **Not built:** nearby search and maps, email notifications, image uploads, an admin console, receiver verification and CO₂ estimates.
 
 ## 📌 Future Improvements
 
-- Automated notifications for new listings and approaching expiry.
-- Geolocation-based food discovery.
-- Email or SMS notifications for successful claims.
-- Enhanced analytics and impact reporting.
-- Additional automated accessibility and mobile-device testing.
+- Nearby search (listings already accept coordinates) and a map view.
+- Notifications for new listings, claims and approaching expiry.
+- Receiver verification by an administrator.
+- Frontend automated tests and accessibility testing.
+- Refresh tokens and httpOnly cookie sessions.
 
 ## 👩‍💻 Author
 
-**Sakshi Kolhe**
-
-B.Tech — Computer Science and Engineering (AI/ML)
+**Sakshi Kolhe**, B.Tech Computer Science and Engineering (AI/ML)
 
 - GitHub: [SakshiKolhe-3095](https://github.com/SakshiKolhe-3095)
-- LinkedIn: [Connect with me](https://www.linkedin.com/in/sakshikolhe309/)
-
----
-
-*PlateRelay — Making surplus food meaningful through technology.*
+- LinkedIn: [Sakshi Kolhe](https://www.linkedin.com/in/sakshikolhe309/)
