@@ -68,15 +68,14 @@ Also available: `donor2@…` and `receiver2@…` (same password). The login page
 
 ### Listing states
 
-```mermaid
-stateDiagram-v2
-  [*] --> available: donor creates
-  available --> claimed: receiver claims
-  claimed --> available: receiver releases
-  claimed --> completed: donor verifies code
-  available --> cancelled: donor cancels
-  available --> expired: expiry passes
-  claimed --> expired: expiry passes
+| From | To | Triggered by |
+|---|---|---|
+| (new) | available | Donor publishes |
+| available | claimed | Receiver claims (atomic) |
+| claimed | available | Receiver releases |
+| claimed | completed | Donor verifies the pickup code |
+| available | cancelled | Donor cancels |
+| available, claimed | expired | Expiry time passes (checked in every query) |
 ```
 
 ## 🏗️ Architecture
