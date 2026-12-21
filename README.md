@@ -256,6 +256,39 @@ Code0 (CodeZero) was used as a planning and review tool. Its output was treated 
 | Outcome | Used as a planning reference. The implementation is covered by 126 tests. |
 | Evidence | `docs/code0/`, `docs/CODE0_USAGE_LOG.md` |
 
+### Activity 2: Security review of the claim logic (read-only)
+
+| Field | Details |
+|---|---|
+| Provider / model / agent | OpenRouter, Auto (free), Code-Zero, "asks first" mode |
+| Prompt | Review `claim.service.js` and `pickupCode.js` for race conditions, authorization gaps and security flaws; no edits, no commands |
+| AI assistance | Read the files and their dependencies and reported three findings: a claim race without transactions, an authorization gap on claim, and a hardcoded pickup secret |
+| What I verified | Checked each finding against the code and my concurrency tests |
+| Outcome | **All three findings were rejected as incorrect.** A single-document `findOneAndUpdate` is atomic with or without a transaction, and my six-way concurrent claim test confirms it. Any receiver may claim by design, and the route requires the receiver role. The pickup secret is read from an environment variable. The one valid point, that the audit event is not transactional when the database lacks transactions, was already a documented fallback. No code changed. |
+| Evidence | `docs/code0/activity-2-security-review.md`, `docs/code0/activity-2-review.png` |
+
+### Activity 3: Tracing the claim flow (read-only)
+
+| Field | Details |
+|---|---|
+| Provider / model / agent | OpenRouter, Auto (free), Code-Zero |
+| Prompt | Trace a receiver clicking "Claim this listing" from the React component to the database and audit event; no edits |
+| AI assistance | Listed the full path: `ListingDetail.jsx`, the API client and interceptor, the route, `authenticate`, `requireRole`, the controller, `withTransaction`, `claimListing`, `Listing.activeFilter` and `recordEvent` |
+| What I verified | Opened every file it named and followed the call order |
+| Outcome | The trace was accurate and matched my implementation. I used it to rehearse explaining the request flow end to end. No code changed. |
+| Evidence | `docs/code0/activity-3-claim-trace.md`, `docs/code0/activity-3-trace.png` |
+
+### Activity 4: Unit-test proposal for date helpers (rejected)
+
+| Field | Details |
+|---|---|
+| Provider / model / agent | OpenRouter, Auto (free), Code-Zero |
+| Prompt | Propose Vitest tests for `timeLeft`, `isUrgent` and `effectiveStatus`, including boundary cases; propose only |
+| AI assistance | Proposed three groups of tests |
+| What I verified | Read the proposal against `client/src/utils/format.js` |
+| Outcome | **Not used.** It passed durations to `timeLeft`, which expects an expiry timestamp, so most assertions would be wrong. Imports were missing, and its boundary tests depended on a clock captured once. No tests were added, and the frontend remains untested as stated in Known Limitations. |
+| Evidence | `docs/code0/activity-4-test-proposal.md`, `docs/code0/activity-4-test-proposal.png` |
+
 ## ⚠️ Known Limitations
 
 - **Cold starts:** the free backend sleeps when idle, so the first request can take about a minute.
