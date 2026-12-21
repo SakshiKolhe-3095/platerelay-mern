@@ -10,8 +10,3 @@
 | Evidence | `docs/code0/activity-3-claim-trace.md`, screenshot |
 
 ![Code0 trace screenshot](activity-3-trace.png)
-
-## Full Code0 reply
-
-$p = 'docs\code0\activity-3-claim-trace.md'
-Add-Content $p ("`n`n![Code0 trace screenshot](activity-3-trace.png)`n`n## Full Code0 reply`n`n" + (Get-Clipboard -Raw))

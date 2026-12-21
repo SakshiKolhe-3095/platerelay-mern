@@ -10,8 +10,3 @@
 | Evidence | `docs/code0/activity-4-test-proposal.md` |
 
 ![Code0 test proposal screenshot](activity-4-test-proposal.png)
-
-## Full Code0 reply
-
-$p = 'docs\code0\activity-4-test-proposal.md'
-Add-Content $p ("`n`n![Code0 test proposal screenshot](activity-4-test-proposal.png)`n`n## Full Code0 reply`n`n" + (Get-Clipboard -Raw))
